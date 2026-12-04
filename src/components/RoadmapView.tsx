@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { CheckSquare, Square, RefreshCw, Plus, Loader2 } from "lucide-react";
+import { CheckSquare, Square, RefreshCw, Plus, Loader2, Play, HelpCircle, CheckCircle } from "lucide-react";
 import { useCareer } from "../context/CareerContext";
 import { careerApi, normalizeRoadmapPhases } from "../services/careerApi";
 
@@ -10,6 +10,7 @@ export function RoadmapView() {
     toggleMilestone,
     addMilestone,
     computedMetrics,
+    setIsAgentDrawerOpen,
   } = useCareer();
 
   const [targetWeeks, setTargetWeeks] = useState(16);
@@ -19,7 +20,7 @@ export function RoadmapView() {
   const [addingToPhase, setAddingToPhase] = useState<number | null>(null);
   const [newTitle, setNewTitle] = useState("");
   const [newSkill, setNewSkill] = useState(
-    state.skills[0]?.name || "System Design"
+    state.skills[0]?.name || "Core Skills"
   );
   const [newDeliverable, setNewDeliverable] = useState("");
   const [newHours, setNewHours] = useState(8);
@@ -58,7 +59,7 @@ export function RoadmapView() {
     addMilestone(phaseNumber, {
       title: newTitle.trim(),
       linkedSkill: newSkill.trim() || "Core Engineering",
-      deliverable: newDeliverable.trim() || "Verified artifact",
+      deliverable: newDeliverable.trim() || "Completed step",
       estimatedHours: Number(newHours) || 8,
     });
     setNewTitle("");
@@ -71,19 +72,19 @@ export function RoadmapView() {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-200 pb-6">
         <div className="space-y-1">
           <p className="text-xs font-medium text-blue-600">
-            02. Roadmap · What's next?
+            02. Roadmap · Your step-by-step plan
           </p>
           <h1 className="text-2xl font-bold text-slate-900">
-            Phased Career Execution Roadmap
+            Your Four-Week Execution Plan
           </h1>
           <p className="text-sm text-slate-600 max-w-2xl">
-            Sequenced for {state.profile.northStarRole}. Completing milestones automatically advances your linked skill readiness in Learn & Upskill.
+            Follow these simple steps toward your goal ({state.profile.northStarRole}). Completing steps updates your skill progress automatically.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
           <label className="flex items-center gap-2 text-xs text-slate-600 bg-white border border-slate-200 rounded-lg px-3 py-2">
-            <span>Horizon</span>
+            <span>Timeline</span>
             <select
               value={targetWeeks}
               onChange={(e) => setTargetWeeks(Number(e.target.value))}
@@ -92,7 +93,6 @@ export function RoadmapView() {
               <option value={8}>8 Weeks</option>
               <option value={12}>12 Weeks</option>
               <option value={16}>16 Weeks</option>
-              <option value={24}>24 Weeks</option>
             </select>
           </label>
 
@@ -100,17 +100,17 @@ export function RoadmapView() {
             type="button"
             onClick={handleRecalibrate}
             disabled={isRecalibrating}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 shadow-sm"
           >
             {isRecalibrating ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                Recalibrating...
+                Updating plan...
               </>
             ) : (
               <>
                 <RefreshCw className="w-4 h-4" />
-                AI Recalibrate Roadmap
+                Refresh Plan
               </>
             )}
           </button>
@@ -127,7 +127,7 @@ export function RoadmapView() {
       <div className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1 max-w-2xl">
           <p className="text-xs font-medium text-slate-500">
-            Active Sequencing Strategy
+            Plan Overview
           </p>
           <p className="text-sm text-slate-800 leading-relaxed">
             {state.roadmapStrategyNote}
@@ -135,7 +135,7 @@ export function RoadmapView() {
         </div>
         <div className="shrink-0 min-w-[200px] space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-500">Overall Completion</span>
+            <span className="text-slate-500">Overall Progress</span>
             <span className="font-mono-tabular font-semibold text-slate-900">
               {computedMetrics.completedMilestones}/{computedMetrics.totalMilestones} ({computedMetrics.roadmapPct}%)
             </span>
@@ -149,7 +149,7 @@ export function RoadmapView() {
         </div>
       </div>
 
-      {/* 4 Roadmap Phases */}
+      {/* Roadmap Phases with Beginner Milestone Breakdown */}
       <div className="space-y-6">
         {state.roadmapPhases.map((phase) => {
           const doneCount = phase.milestones.filter((m) => m.completed).length;
@@ -157,7 +157,7 @@ export function RoadmapView() {
           return (
             <section
               key={phase.phaseNumber}
-              className="bg-white border border-slate-200 rounded-xl overflow-hidden"
+              className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs"
             >
               <div className="px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50">
                 <div className="space-y-0.5">
@@ -176,7 +176,7 @@ export function RoadmapView() {
 
                 <div className="flex items-center gap-4 shrink-0">
                   <span className="text-xs font-mono-tabular text-slate-600">
-                    {doneCount}/{phase.milestones.length} done
+                    {doneCount}/{phase.milestones.length} completed
                   </span>
                   <button
                     type="button"
@@ -190,7 +190,7 @@ export function RoadmapView() {
                     className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    Add Milestone
+                    Add Step
                   </button>
                 </div>
               </div>
@@ -202,20 +202,20 @@ export function RoadmapView() {
                 >
                   <label className="space-y-1 block md:col-span-2">
                     <span className="text-xs font-medium text-slate-700">
-                      Milestone Title
+                      Step Title
                     </span>
                     <input
                       type="text"
                       value={newTitle}
                       onChange={(e) => setNewTitle(e.target.value)}
-                      placeholder="e.g., Implement Redis rate limiter benchmark"
+                      placeholder="e.g., Complete beginner tutorial on JavaScript"
                       className="w-full px-3 py-1.5 text-sm border border-slate-200 rounded-lg bg-white"
                       required
                     />
                   </label>
                   <label className="space-y-1 block">
                     <span className="text-xs font-medium text-slate-700">
-                      Linked Skill
+                      Skill Focus
                     </span>
                     <input
                       type="text"
@@ -235,7 +235,8 @@ export function RoadmapView() {
                       title="Estimated hours"
                     />
                     <button
-                      type="submit"
+                      type="button"
+                      onClick={(e) => handleAddMilestoneSubmit(e, phase.phaseNumber)}
                       className="px-3 py-1.5 text-xs font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 whitespace-nowrap shrink-0"
                     >
                       Save
@@ -245,48 +246,59 @@ export function RoadmapView() {
               )}
 
               <div className="divide-y divide-slate-200">
-                {phase.milestones.map((ms) => (
+                {phase.milestones.map((ms, index) => (
                   <div
                     key={ms.id}
-                    className="px-6 py-4 flex items-start justify-between gap-4 hover:bg-slate-50/60 transition-colors"
+                    className="px-6 py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/60 transition-colors"
                   >
-                    <button
-                      type="button"
-                      onClick={() => toggleMilestone(phase.phaseNumber, ms.id)}
-                      className="flex items-start gap-3 text-left flex-1 group"
-                    >
-                      {ms.completed ? (
-                        <CheckSquare className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-                      ) : (
-                        <Square className="w-5 h-5 text-slate-400 group-hover:text-blue-600 shrink-0 mt-0.5" />
-                      )}
-                      <div className="space-y-1">
-                        <p
-                          className={`text-sm font-medium ${
-                            ms.completed
-                              ? "line-through text-slate-400"
-                              : "text-slate-900"
-                          }`}
-                        >
-                          {ms.title}
-                        </p>
-                        <p className="text-xs text-slate-500">
-                          Skill: {ms.linkedSkill} · Deliverable: {ms.deliverable}
-                        </p>
+                    <div className="space-y-1 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">
+                          Step {index + 1}
+                        </span>
+                        <span className="text-xs text-slate-500 font-mono-tabular">
+                          Estimated time: {ms.estimatedHours} hours
+                        </span>
                       </div>
-                    </button>
+                      <h3 className={`text-sm font-semibold ${ms.completed ? "line-through text-slate-400" : "text-slate-900"}`}>
+                        {ms.title}
+                      </h3>
+                      <p className="text-xs text-slate-600">
+                        What you need: Focus on <strong className="text-slate-800">{ms.linkedSkill}</strong>. Deliverable: {ms.deliverable}.
+                      </p>
+                    </div>
 
-                    <div className="flex items-center gap-4 shrink-0 text-xs">
-                      <span
-                        className={`font-medium ${
-                          ms.completed ? "text-emerald-700" : "text-amber-700"
+                    <div className="flex items-center gap-2.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => toggleMilestone(phase.phaseNumber, ms.id)}
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors ${
+                          ms.completed
+                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            : "bg-blue-600 text-white hover:bg-blue-700 shadow-sm"
                         }`}
                       >
-                        {ms.completed ? "Completed" : "Planned"}
-                      </span>
-                      <span className="font-mono-tabular text-slate-500 w-10 text-right">
-                        {ms.estimatedHours}h
-                      </span>
+                        {ms.completed ? (
+                          <>
+                            <CheckCircle className="w-3.5 h-3.5" />
+                            Completed
+                          </>
+                        ) : (
+                          <>
+                            <Play className="w-3.5 h-3.5" />
+                            Start this step
+                          </>
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setIsAgentDrawerOpen(true)}
+                        className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors"
+                      >
+                        <HelpCircle className="w-3.5 h-3.5 text-slate-400" />
+                        I need help
+                      </button>
                     </div>
                   </div>
                 ))}

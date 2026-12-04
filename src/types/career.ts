@@ -9,7 +9,8 @@ export type ModuleId =
   | "jobs"
   | "agent"
   | "workflows"
-  | "governance";
+  | "governance"
+  | "settings";
 
 export interface StudentProfile {
   name: string;

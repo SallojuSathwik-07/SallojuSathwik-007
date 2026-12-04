@@ -421,7 +421,12 @@ async function startServer() {
     const hasKey =
       Boolean(process.env.GEMINI_API_KEY) &&
       process.env.GEMINI_API_KEY !== "MY_GEMINI_API_KEY";
-    res.json({ ok: true, geminiConfigured: hasKey });
+    res.json({
+      status: "ok",
+      geminiConfigured: hasKey,
+      primaryModel: process.env.GEMINI_MODEL || "gemini-2.0-flash-lite",
+      fallbackModel: process.env.GEMINI_FALLBACK_MODEL || "gemini-2.0-flash",
+    });
   });
 
   // 1. Discover — Career Path Synthesis
@@ -851,20 +856,20 @@ Give constructive, candid hiring-committee feedback: what worked, what was missi
     }
   });
 
-  // 8. Connected AI Career Agent — Cross-Module Orchestrator
-  app.post("/api/career/agent", async (req: Request, res: Response) => {
+  const handleCareerAgentRequest = async (req: Request, res: Response) => {
     try {
-      const { message, activeModule, careerSnapshot, history } = req.body;
-      if (!message || typeof message !== "string" || !message.trim()) {
+      const { message, activeModule, careerSnapshot, history, context } = req.body;
+      const userMessage = message || context?.message;
+      if (!userMessage || typeof userMessage !== "string" || !userMessage.trim()) {
         return res.status(400).json({ error: "A message prompt is required." });
       }
       const ai = getAiClient();
 
-      const prompt = `Student Message: "${message.trim()}"
-Active Module in CareerOS: ${activeModule || "overview"}
+      const prompt = `Student Message: "${userMessage.trim()}"
+Active Module in CareerOS: ${activeModule || context?.activeModule || "overview"}
 
 Live CareerOS State Snapshot:
-${JSON.stringify(careerSnapshot || {})}
+${JSON.stringify(careerSnapshot || context?.careerSnapshot || {})}
 
 Recent Conversation History:
 ${JSON.stringify(Array.isArray(history) ? history.slice(-4) : [])}
@@ -872,7 +877,7 @@ ${JSON.stringify(Array.isArray(history) ? history.slice(-4) : [])}
 Respond concisely with concrete, personalized guidance connecting the student's Discover North Star, Roadmap milestones, Skill gaps, Showcase projects, Opportunities, Identity, Job Applications, and Workflows.
 Whenever appropriate, propose 1 to 2 executable CareerOS state actions the student can apply in one click!`;
 
-      const parsed = await generateJsonWithRetry(ai, {
+      const parsed: any = await generateJsonWithRetry(ai, {
         contents: prompt,
         systemInstruction: `You are CareerOS Agent, the unifying intelligence inside a student's Career Operating System.
 You see their live North Star role, skill matrix, roadmap progress, shipped projects, tracked opportunities, resume headline, internship pipeline, and workflow automations.
@@ -902,8 +907,7 @@ Ensure payloadJson is valid JSON stringified cleanly. Only include suggestedActi
                   description: { type: Type.STRING },
                   payloadJson: {
                     type: Type.STRING,
-                    description:
-                      "JSON string matching the actionType schema.",
+                    description: "JSON string matching the actionType schema.",
                   },
                 },
                 required: [
@@ -919,11 +923,28 @@ Ensure payloadJson is valid JSON stringified cleanly. Only include suggestedActi
           required: ["reply", "connectedInsights", "suggestedActions"],
         },
       });
-      res.json(parsed);
+
+      const responsePayload = {
+        success: true,
+        source: parsed.source || (process.env.GEMINI_API_KEY ? "gemini" : "local-fallback"),
+        answer: parsed.reply || parsed.answer || "CareerOS agent response",
+        recommendedActions: (parsed.suggestedActions || []).map((a: any) => ({
+          title: a.label || a.title || "Action",
+          reason: a.description || a.reason || "Recommended next step",
+          estimatedHours: a.estimatedHours || 4,
+          priority: "high",
+        })),
+        relatedModules: ["Roadmap", "Learn & Upskill", "Discover"],
+      };
+
+      res.json(responsePayload);
     } catch (error) {
       handleApiError(res, error, "AI Career Agent encountered an error.");
     }
-  });
+  };
+
+  app.post("/api/career/agent", handleCareerAgentRequest);
+  app.post("/api/career-agent", handleCareerAgentRequest);
 
   // 9. Workflows — Live Web Browsing & Research Synthesis (Google Search + URL Context)
   app.post("/api/workflows/research", async (req: Request, res: Response) => {

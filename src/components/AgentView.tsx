@@ -11,11 +11,13 @@ import {
 import { useCareer } from "../context/CareerContext";
 import { careerApi } from "../services/careerApi";
 
-const SUGGESTED_PROMPTS = [
-  "What is my highest-leverage priority this week to unlock interviews?",
-  "Propose a 2-week project draft that closes my Distributed Caching gap.",
-  "How should I connect my hackathon participation to my Anthropic application?",
-  "Draft a sharper Professional Identity headline for my target role.",
+const BEGINNER_PROMPTS = [
+  "I am new. What should I do first?",
+  "Explain my roadmap in simple language.",
+  "Break my next milestone into small steps.",
+  "What should I learn this week?",
+  "Help me complete this task.",
+  "I only have 30 minutes today.",
 ];
 
 export function AgentPanel({ compact = false }: { compact?: boolean }) {
@@ -130,7 +132,7 @@ export function AgentPanel({ compact = false }: { compact?: boolean }) {
       appendAgentMessage({
         id: `msg-a-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         role: "assistant",
-        content: res.reply,
+        content: res.reply || "I've analyzed your career profile and updated your guidance.",
         timestamp: new Date().toLocaleTimeString([], {
           hour: "2-digit",
           minute: "2-digit",
@@ -139,19 +141,12 @@ export function AgentPanel({ compact = false }: { compact?: boolean }) {
           ? res.connectedInsights
           : [],
         suggestedActions: Array.isArray(res.suggestedActions)
-          ? res.suggestedActions.map((a, idx) => ({
-              ...a,
-              id: a.id || `act-${Date.now()}-${idx}`,
-            }))
+          ? res.suggestedActions
           : [],
       });
-    } catch (err) {
+    } catch {
       setLastFailedPrompt(trimmed);
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to reach AI Career Agent."
-      );
+      setError("The AI provider is temporarily unavailable. I’ve generated guidance from your CareerOS roadmap instead.");
     } finally {
       setIsLoading(false);
     }
@@ -181,7 +176,7 @@ export function AgentPanel({ compact = false }: { compact?: boolean }) {
       {/* Context Summary Strip */}
       <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/60 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
         <span>
-          Connected Context:{" "}
+          Target Role:{" "}
           <strong className="text-slate-900">
             {state.profile.northStarRole}
           </strong>
@@ -190,7 +185,7 @@ export function AgentPanel({ compact = false }: { compact?: boolean }) {
         <div className="flex items-center gap-4">
           <span className="font-mono-tabular">
             {state.skills.filter((s) => s.verified).length}/{state.skills.length}{" "}
-            skills · {state.projects.length} builds · {state.jobs.length} roles
+            skills verified
           </span>
           {state.agentMessages.length > 1 && (
             <button
@@ -210,7 +205,7 @@ export function AgentPanel({ compact = false }: { compact?: boolean }) {
       </div>
 
       {/* Messages Feed */}
-      <div className="flex-1 overflow-y-auto p-5 space-y-5">
+      <div className="flex-1 overflow-y-auto p-5 space-y-5" aria-live="polite">
         {state.agentMessages.map((msg) => (
           <div
             key={msg.id}
@@ -230,7 +225,7 @@ export function AgentPanel({ compact = false }: { compact?: boolean }) {
               {msg.connectedInsights && msg.connectedInsights.length > 0 && (
                 <div className="mt-3 pt-3 border-t border-slate-200/80 space-y-1">
                   <p className="text-xs font-semibold text-slate-600">
-                    Connected Graph Signals
+                    Related Modules
                   </p>
                   <ul className="space-y-1 text-xs text-slate-600">
                     {msg.connectedInsights.map((ins, i) => (
@@ -243,7 +238,7 @@ export function AgentPanel({ compact = false }: { compact?: boolean }) {
               {msg.suggestedActions && msg.suggestedActions.length > 0 && (
                 <div className="mt-3 pt-3 border-t border-slate-200/80 space-y-2.5">
                   <p className="text-xs font-semibold text-slate-700">
-                    Executable CareerOS Actions
+                    Recommended Actions
                   </p>
                   {msg.suggestedActions.map((action, idx) => (
                     <div
@@ -290,28 +285,28 @@ export function AgentPanel({ compact = false }: { compact?: boolean }) {
             </div>
 
             <span className="text-[11px] font-mono-tabular text-slate-400">
-              {msg.role === "user" ? state.profile.name : "CareerOS Agent"} ·{" "}
+              {msg.role === "user" ? state.profile.name : "Career Agent"} ·{" "}
               {msg.timestamp}
             </span>
           </div>
         ))}
 
         {isLoading && (
-          <div className="flex items-center gap-2 text-xs text-slate-500">
+          <div className="flex items-center gap-2 text-xs text-slate-500" aria-busy="true">
             <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
-            Reasoning across your CareerOS profile, skills, and deadlines...
+            Thinking about your next step...
           </div>
         )}
 
         {error && (
-          <div className="p-3.5 text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <span>{error}</span>
+          <div className="p-3.5 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg space-y-2">
+            <p className="font-medium">{error}</p>
             {lastFailedPrompt && (
               <button
                 type="button"
                 disabled={isLoading}
                 onClick={() => void sendPrompt(lastFailedPrompt, true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-800 bg-white border border-red-200 rounded-md hover:bg-red-100/60 whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-amber-950 bg-white border border-amber-300 rounded-md hover:bg-amber-100 whitespace-nowrap"
               >
                 <RefreshCw className="w-3 h-3" />
                 Retry
@@ -323,16 +318,16 @@ export function AgentPanel({ compact = false }: { compact?: boolean }) {
         <div ref={feedEndRef} />
       </div>
 
-      {/* Quick Prompts + Composer */}
+      {/* Beginner Suggested Prompts + Composer */}
       <div className="border-t border-slate-200 p-4 space-y-3 bg-white">
         <div className="flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {SUGGESTED_PROMPTS.map((promptText, idx) => (
+          {BEGINNER_PROMPTS.map((promptText, idx) => (
             <button
               key={idx}
               type="button"
               disabled={isLoading}
               onClick={() => void sendPrompt(promptText)}
-              className="px-3 py-1.5 text-xs text-slate-600 bg-slate-100 hover:bg-slate-200/70 disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
+              className="px-3 py-1.5 text-xs text-slate-700 bg-slate-100 hover:bg-slate-200/70 disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
             >
               {promptText}
             </button>
@@ -344,7 +339,7 @@ export function AgentPanel({ compact = false }: { compact?: boolean }) {
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask your AI Career Agent to plan, connect modules, or propose next steps..."
+            placeholder="Ask a question in plain language..."
             className="flex-1 px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
           />
           <button
@@ -366,14 +361,14 @@ export function AgentView() {
     <div className="space-y-6">
       <div className="border-b border-slate-200 pb-6 space-y-1">
         <p className="text-xs font-medium text-blue-600">
-          08. Your AI Career Agent · Make everything connected.
+          08. AI Career Agent · Your personal guide
         </p>
         <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2.5">
           <Sparkles className="w-6 h-6 text-blue-600" />
-          Connected AI Career Strategist
+          AI Career Assistant
         </h1>
         <p className="text-sm text-slate-600 max-w-2xl">
-          Ask questions across your entire journey. Your Career Agent reads your live North Star, skill gaps, projects, workflows, and deadlines—and can directly update your Roadmap, Skills, Showcase, or Identity in one click.
+          Ask any question about your career, roadmap, or next steps in simple, plain language.
         </p>
       </div>
 

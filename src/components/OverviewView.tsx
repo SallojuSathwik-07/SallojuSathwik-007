@@ -1,6 +1,19 @@
-import { ArrowRight, Compass, CheckCircle2, Layers, Briefcase, Sparkles } from "lucide-react";
+import { ArrowRight, Compass, CheckCircle2, Layers, Briefcase, Sparkles, HelpCircle } from "lucide-react";
 import { useCareer } from "../context/CareerContext";
 import { ModuleId } from "../types/career";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+} from "recharts";
 
 export function OverviewView() {
   const { state, setActiveModule, setIsAgentDrawerOpen, computedMetrics } =
@@ -102,30 +115,60 @@ export function OverviewView() {
       question: "Make everything connected.",
       summary: "Cross-module strategist with live CareerOS state actions",
     },
-    {
-      num: "09",
-      id: "workflows",
-      title: "Workflows & Tasks",
-      question: "Automate & execute.",
-      summary: `${state.workflows.filter((w) => w.enabled).length} automations · ${computedMetrics.pendingApprovalsCount} pending approvals · ${state.artifacts.length} artifacts`,
-    },
-    {
-      num: "10",
-      id: "governance",
-      title: "Integrations & Governance",
-      question: "Connect & govern.",
-      summary: `${state.integrations.filter((i) => i.connected).length} connectors · ${state.collaborators.length} collaborators · ${state.auditLogs.length} audit logs`,
-    },
   ];
 
   return (
     <div className="space-y-8">
-      {/* Focal Hero Banner */}
+      {/* Primary Start Here Card (Action-First for Beginners) */}
+      <section className="bg-blue-600 text-white rounded-2xl p-6 lg:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 shadow-xl relative overflow-hidden">
+        <div className="absolute -right-10 -bottom-10 w-64 h-64 bg-blue-500/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="space-y-3 max-w-2xl relative z-10">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/50 text-blue-100 text-xs font-semibold">
+            <span>Start here</span>
+            <span aria-hidden="true">·</span>
+            <span>Your Next Best Action</span>
+          </div>
+          <h2 className="text-2xl lg:text-3xl font-extrabold tracking-tight">
+            {nextMilestones[0]?.title || "Complete Milestone 1: Master core concepts"}
+          </h2>
+          <p className="text-sm lg:text-base text-blue-100 leading-relaxed">
+            Why it matters: Taking this single step builds your momentum and gets you closer to your goal without getting overwhelmed.
+          </p>
+          <p className="text-xs font-mono-tabular text-blue-200">
+            Estimated time: {nextMilestones[0]?.estimatedHours || 4} hours
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 shrink-0 relative z-10">
+          <button
+            type="button"
+            onClick={() => setActiveModule("roadmap")}
+            className="px-5 py-3 text-sm font-bold text-blue-900 bg-white rounded-xl hover:bg-blue-50 transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-white whitespace-nowrap"
+          >
+            Start this step
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsAgentDrawerOpen(true)}
+            className="inline-flex items-center gap-2 px-4 py-3 text-sm font-medium text-white bg-blue-700/80 border border-blue-400/40 rounded-xl hover:bg-blue-700 transition-colors whitespace-nowrap"
+          >
+            <HelpCircle className="w-4 h-4" />
+            I need help
+          </button>
+        </div>
+      </section>
+
+      {/* Focal Hero Banner with Plain-Language Tooltip for North Star */}
       <section className="bg-white border border-slate-200 rounded-xl p-6 lg:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
         <div className="max-w-2xl space-y-2">
-          <p className="text-xs font-medium text-slate-500">
-            Active North Star · {state.profile.northStarDomain} · {state.profile.targetTimeline}
-          </p>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-medium text-slate-500">
+              North Star (Your current target career direction):
+            </span>
+            <span className="text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-medium">
+              {state.profile.northStarDomain}
+            </span>
+          </div>
           <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-slate-900 text-balance">
             {state.profile.northStarRole}
           </h1>
@@ -140,32 +183,28 @@ export function OverviewView() {
             onClick={() => setActiveModule("discover")}
             className="px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
           >
-            Recalibrate Direction
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsAgentDrawerOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0"
-          >
-            <Sparkles className="w-4 h-4" />
-            Ask Career Agent
+            Choose my direction
           </button>
         </div>
       </section>
 
-      {/* 4-Column Computed KPI Strip */}
+      {/* 4-Column Computed KPI Strip with Plain-Language Explanations */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 bg-white border border-slate-200 rounded-xl divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
         <div className="p-5 space-y-1">
-          <p className="text-xs font-medium text-slate-500">Roadmap Execution</p>
+          <p className="text-xs font-medium text-slate-500" title="The step-by-step plan that takes you toward your goal.">
+            Roadmap (Your plan)
+          </p>
           <p className="text-2xl font-bold text-slate-900 tabular-nums">
             {computedMetrics.roadmapPct}%
           </p>
           <p className="text-xs text-slate-500 tabular-nums">
-            {computedMetrics.completedMilestones} of {computedMetrics.totalMilestones} milestones done
+            {computedMetrics.completedMilestones} of {computedMetrics.totalMilestones} steps completed
           </p>
         </div>
         <div className="p-5 space-y-1">
-          <p className="text-xs font-medium text-slate-500">Skill Readiness</p>
+          <p className="text-xs font-medium text-slate-500" title="How prepared you are for your target role.">
+            Skill Readiness (Preparedness)
+          </p>
           <p className="text-2xl font-bold text-slate-900 tabular-nums">
             {computedMetrics.avgSkillReadinessPct}%
           </p>
@@ -174,22 +213,153 @@ export function OverviewView() {
           </p>
         </div>
         <div className="p-5 space-y-1">
-          <p className="text-xs font-medium text-slate-500">Proof of Work</p>
+          <p className="text-xs font-medium text-slate-500" title="Projects that show employers what you can build.">
+            Proof of Work (Projects)
+          </p>
           <p className="text-2xl font-bold text-slate-900 tabular-nums">
             {computedMetrics.shippedProjectsCount} / {state.projects.length}
           </p>
           <p className="text-xs text-slate-500">
-            Shipped builds synced to Resume
+            Completed builds ready for resume
           </p>
         </div>
         <div className="p-5 space-y-1">
-          <p className="text-xs font-medium text-slate-500">Selection Pipeline</p>
+          <p className="text-xs font-medium text-slate-500" title="Applications, interviews, and opportunities you are tracking.">
+            Selection Pipeline (Applications)
+          </p>
           <p className="text-2xl font-bold text-slate-900 tabular-nums">
             {computedMetrics.activeApplicationsCount}
           </p>
           <p className="text-xs text-slate-500 tabular-nums">
-            {computedMetrics.activeOpportunitiesCount} tracked programs & hackathons
+            {computedMetrics.activeOpportunitiesCount} tracked opportunities
           </p>
+        </div>
+      </section>
+
+      {/* Visual Analytics & Progress Tracking with Recharts */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Skill Acquisition Progress Chart */}
+        <div className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-base font-semibold text-slate-900">
+                Skill Acquisition Progress
+              </h2>
+              <p className="text-xs text-slate-500">
+                Your current progress across core skills
+              </p>
+            </div>
+            <span className="text-xs font-mono-tabular font-medium text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">
+              {computedMetrics.verifiedSkillsCount} Verified
+            </span>
+          </div>
+          <div className="h-64 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={state.skills.map((s) => ({
+                  name: s.name.length > 14 ? `${s.name.slice(0, 12)}...` : s.name,
+                  fullName: s.name,
+                  Current: s.currentLevel,
+                  Target: s.targetLevel,
+                }))}
+                margin={{ top: 10, right: 10, left: -20, bottom: 25 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <XAxis
+                  dataKey="name"
+                  tick={{ fontSize: 11, fill: "#64748b" }}
+                  interval={0}
+                  angle={-20}
+                  textAnchor="end"
+                />
+                <YAxis tick={{ fontSize: 11, fill: "#64748b" }} domain={[0, 100]} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "#ffffff",
+                    borderColor: "#e2e8f0",
+                    borderRadius: "8px",
+                    fontSize: "12px",
+                  }}
+                />
+                <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }} />
+                <Bar dataKey="Current" fill="#2563eb" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Target" fill="#93c5fd" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Application Completion & Stage Distribution Chart */}
+        <div className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-base font-semibold text-slate-900">
+                Selection Pipeline
+              </h2>
+              <p className="text-xs text-slate-500">
+                Applications and opportunities you are tracking
+              </p>
+            </div>
+            <span className="text-xs font-mono-tabular font-medium text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">
+              {computedMetrics.activeApplicationsCount} Active
+            </span>
+          </div>
+          <div className="h-64 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={[
+                    {
+                      name: "Saved",
+                      value: state.jobs.filter((j) => j.stage === "saved").length,
+                      color: "#94a3b8",
+                    },
+                    {
+                      name: "Applied",
+                      value: state.jobs.filter((j) => j.stage === "applied").length,
+                      color: "#3b82f6",
+                    },
+                    {
+                      name: "Interviewing",
+                      value: state.jobs.filter((j) => j.stage === "interviewing").length,
+                      color: "#8b5cf6",
+                    },
+                    {
+                      name: "Offer",
+                      value: state.jobs.filter((j) => j.stage === "offer").length,
+                      color: "#10b981",
+                    },
+                  ]}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={55}
+                  outerRadius={85}
+                  paddingAngle={4}
+                  dataKey="value"
+                  label={({ name, percent }) =>
+                    percent && percent > 0 ? `${name} (${(percent * 100).toFixed(0)}%)` : ""
+                  }
+                >
+                  {[
+                    "#94a3b8",
+                    "#3b82f6",
+                    "#8b5cf6",
+                    "#10b981",
+                  ].map((color, index) => (
+                    <Cell key={`cell-${index}`} fill={color} />
+                  ))}
+                </Pie>
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "#ffffff",
+                    borderColor: "#e2e8f0",
+                    borderRadius: "8px",
+                    fontSize: "12px",
+                  }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
         </div>
       </section>
 
@@ -199,10 +369,10 @@ export function OverviewView() {
           <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
             <div>
               <h2 className="text-base font-semibold text-slate-900">
-                Immediate Next Steps
+                Your Next Steps
               </h2>
               <p className="text-xs text-slate-500">
-                Prioritized from your active roadmap and open skill gaps
+                Simple actions to complete this week
               </p>
             </div>
             <button
@@ -210,13 +380,13 @@ export function OverviewView() {
               onClick={() => setActiveModule("roadmap")}
               className="text-xs font-medium text-blue-600 hover:text-blue-700 inline-flex items-center gap-1 whitespace-nowrap shrink-0"
             >
-              Open Roadmap <ArrowRight className="w-3.5 h-3.5" />
+              Start next milestone <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
           <div className="divide-y divide-slate-200 flex-1">
             {nextMilestones.length === 0 ? (
               <div className="p-6 text-sm text-slate-500">
-                All current roadmap milestones are complete. Recalibrate your roadmap for the next tier.
+                All current milestones are complete! You're making fantastic progress.
               </div>
             ) : (
               nextMilestones.map((ms) => (
@@ -229,12 +399,16 @@ export function OverviewView() {
                       {ms.title}
                     </p>
                     <p className="text-xs text-slate-500">
-                      {ms.phaseTitle} · Linked skill: {ms.linkedSkill} · Deliverable: {ms.deliverable}
+                      {ms.phaseTitle} · Skill: {ms.linkedSkill} · Deliverable: {ms.deliverable}
                     </p>
                   </div>
-                  <span className="text-xs font-mono-tabular text-slate-500 whitespace-nowrap shrink-0">
-                    {ms.estimatedHours}h
-                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setActiveModule("roadmap")}
+                    className="px-3 py-1.5 text-xs font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 shrink-0"
+                  >
+                    Start this step
+                  </button>
                 </div>
               ))
             )}
@@ -248,7 +422,7 @@ export function OverviewView() {
                 Upcoming Deadlines
               </h2>
               <p className="text-xs text-slate-500">
-                Synced across Opportunities and Internships
+                Tracked applications and events
               </p>
             </div>
             <button
@@ -256,7 +430,7 @@ export function OverviewView() {
               onClick={() => setActiveModule("jobs")}
               className="text-xs font-medium text-blue-600 hover:text-blue-700 inline-flex items-center gap-1 whitespace-nowrap shrink-0"
             >
-              Pipeline <ArrowRight className="w-3.5 h-3.5" />
+              Track an application <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
           <div className="divide-y divide-slate-200 flex-1">
@@ -284,17 +458,15 @@ export function OverviewView() {
         </div>
       </section>
 
-      {/* Connected 8 Building Blocks Directory */}
+      {/* Beginner-Friendly Modules Directory */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <h2 className="text-lg font-semibold text-slate-900">
-              Connected Career Operating System
-            </h2>
-            <p className="text-sm text-slate-500">
-              Every module reads from and updates your shared student profile.
-            </p>
-          </div>
+        <div>
+          <h2 className="text-lg font-semibold text-slate-900">
+            Explore CareerOS Modules
+          </h2>
+          <p className="text-sm text-slate-500">
+            Guided steps to help you build your profile and find opportunities.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
